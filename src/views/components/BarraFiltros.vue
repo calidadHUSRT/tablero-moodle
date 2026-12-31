@@ -41,7 +41,7 @@ const emit = defineEmits(['cambiar', 'limpiar'])
       <span>Nombre</span>
       <input
         type="search" :value="filtros.nombre" :disabled="!detalleAbierto" autocomplete="off"
-        :placeholder="detalleAbierto ? 'Buscar nombre' : 'Requiere clave'"
+        :placeholder="detalleAbierto ? 'Buscar' : 'Requiere clave'"
         @input="emit('cambiar', 'nombre', $event.target.value)"
       />
     </label>
@@ -49,7 +49,7 @@ const emit = defineEmits(['cambiar', 'limpiar'])
       <span>Cédula</span>
       <input
         type="search" inputmode="numeric" :value="filtros.cedula" :disabled="!detalleAbierto" autocomplete="off"
-        :placeholder="detalleAbierto ? 'Buscar cédula' : 'Requiere clave'"
+        :placeholder="detalleAbierto ? 'Buscar' : 'Requiere clave'"
         @input="emit('cambiar', 'cedula', $event.target.value)"
       />
     </label>
