@@ -1,0 +1,12 @@
+node_modules
+dist
+*.log
+.DS_Store
+
+# Traen nombres, cédulas y correos sin cifrar: nunca se suben.
+*.pbix
+*.csv
+*.tsv
+*.txt
+*.xlsx
+*.xls
