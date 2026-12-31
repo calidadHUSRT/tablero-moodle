@@ -37,6 +37,11 @@ export function interpretar(texto) {
   const faltan = COLUMNAS.filter((_, i) => posicion[i] < 0)
   if (faltan.length) throw new Error(`Faltan columnas: ${faltan.join(', ')}. Copia la tabla completa, con encabezados.`)
 
+  return agrupar(filas.map((fila) => Object.fromEntries(COLUMNAS.map((c, i) => [c, fila[posicion[i]]]))))
+}
+
+/** Recibe un objeto por fila, con las columnas de la consulta. */
+export function agrupar(filas) {
   const personas = new Map()
   const tests = new Map()
   const indice = (mapa, llave, valor) => {
@@ -45,7 +50,7 @@ export function interpretar(texto) {
   }
   let corte = ''
   const registros = filas.map((fila, n) => {
-    const [nombre, cedula, test, notaTexto, fecha] = posicion.map((p) => (fila[p] ?? '').trim())
+    const [nombre, cedula, test, notaTexto, fecha] = COLUMNAS.map((c) => String(fila[c] ?? '').trim())
     const nota = Number(notaTexto.replace(',', '.'))
     if (!nombre || !test || notaTexto === '' || !(nota >= 0 && nota <= 10)) {
       throw new Error(`La fila ${n + 2} no tiene nombre, test o una nota entre 0 y 10.`)

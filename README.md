@@ -21,15 +21,29 @@ Para incrustarlo ya abierto en una página con acceso restringido, usa `https://
 
 GitHub compila el proyecto; no hace falta tener Node. Cada cambio en `main` vuelve a publicar.
 
-## Actualizar los datos
+## Actualización automática desde Moodle
 
-No requiere instalar nada.
+GitHub consulta la base de Moodle cinco veces al día (6:17, 9:17, 12:17, 15:17 y 18:17; puede tardar unos minutos más), cifra los datos y publica. No usa Power BI. Para actualizar en el momento: **Actions > Publicar en GitHub Pages > Run workflow**.
 
-1. En Power BI Desktop, actualiza `MOODLE.pbix`. En la vista de tabla, clic derecho sobre **Consulta1** > **Copiar tabla**.
-2. Abre `https://calidadhusrt.github.io/tablero-moodle/preparar.html`, pega la tabla, escribe la clave y descarga `datos.json`.
-3. En GitHub, entra a la carpeta `public`, **Add file > Upload files**, sube `datos.json` y confirma.
+Se activa al crear estos secretos en **Settings > Secrets and variables > Actions > New repository secret**:
 
-La misma página permite cambiar la clave. Las versiones anteriores de `datos.json` quedan en el historial y siguen abriendo con la clave anterior.
+| Secreto | Contenido |
+|---|---|
+| `DB_HOST` | Servidor MySQL de Moodle |
+| `DB_NAME` | Nombre de la base |
+| `DB_USER` | Usuario, idealmente de solo lectura |
+| `DB_PASSWORD` | Contraseña de ese usuario |
+| `CLAVE_TABLERO` | Clave con la que se abre la tabla por persona |
+| `DB_PORT` | Opcional; por defecto 3306 |
+
+- La base debe aceptar conexiones desde internet y con TLS.
+- Si la consulta falla, el tablero conserva los datos anteriores y GitHub avisa por correo.
+- Tras 60 días sin cambios en el repositorio, GitHub pausa la programación y avisa. Se reactiva en **Actions > Enable workflow**.
+- La consulta está en `scripts/consulta.sql`.
+
+## Actualización manual
+
+Solo aplica mientras no existan los secretos. En Power BI Desktop, clic derecho sobre **Consulta1** > **Copiar tabla**; pégala en `https://calidadhusrt.github.io/tablero-moodle/preparar.html`, descarga `datos.json` y súbelo a la carpeta `public`.
 
 ## Arquitectura
 

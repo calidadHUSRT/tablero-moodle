@@ -4,6 +4,9 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch:
+  schedule:
+    # 6:17, 9:17, 12:17, 15:17 y 18:17 en Colombia (la hora va en UTC).
+    - cron: '17 11-23/3 * * *'
 
 permissions:
   contents: read
@@ -25,6 +28,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # Sin los secretos configurados, publica el public/datos.json del repositorio.
+      # Si la consulta falla, no se publica nada y el tablero conserva los datos anteriores.
+      - name: Consultar Moodle
+        run: npm run datos
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          CLAVE_TABLERO: ${{ secrets.CLAVE_TABLERO }}
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
