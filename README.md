@@ -23,27 +23,23 @@ GitHub compila el proyecto; no hace falta tener Node. Cada cambio en `main` vuel
 
 ## Actualización automática desde Moodle
 
-GitHub consulta la base de Moodle cinco veces al día (6:17, 9:17, 12:17, 15:17 y 18:17; puede tardar unos minutos más), cifra los datos y publica. No usa Power BI. Para actualizar en el momento: **Actions > Publicar en GitHub Pages > Run workflow**.
+El servidor de Moodle no acepta conexiones desde GitHub, así que la consulta se hace desde un equipo de la red autorizada. No usa Power BI. Requiere Python 3.9 o superior y Git.
 
-Se activa al crear estos secretos en **Settings > Secrets and variables > Actions > New repository secret**:
+1. `git clone https://github.com/calidadHUSRT/tablero-moodle.git`
+2. Doble clic en `equipo/actualizar.bat`. La primera vez instala lo necesario y pide servidor, base, usuario, contraseña y clave del tablero; quedan en el Administrador de credenciales de Windows.
+3. Doble clic en `equipo/programar.bat`: crea la tarea **Tablero Moodle**, cada 3 horas de 7:00 a 19:00.
 
-| Secreto | Contenido |
-|---|---|
-| `DB_HOST` | Servidor MySQL de Moodle |
-| `DB_NAME` | Nombre de la base |
-| `DB_USER` | Usuario, idealmente de solo lectura |
-| `DB_PASSWORD` | Contraseña de ese usuario |
-| `CLAVE_TABLERO` | Clave con la que se abre la tabla por persona |
-| `DB_PORT` | Opcional; por defecto 3306 |
-
-- La base debe aceptar conexiones desde internet y con TLS.
-- Si la consulta falla, el tablero conserva los datos anteriores y GitHub avisa por correo.
-- Tras 60 días sin cambios en el repositorio, GitHub pausa la programación y avisa. Se reactiva en **Actions > Enable workflow**.
+- La tarea corre con el equipo encendido y la sesión de Windows abierta.
+- El resultado de cada ejecución queda en `equipo/actualizar.log`.
+- Solo publica si hay resultados nuevos. Si algo falla, el tablero conserva los datos anteriores.
+- Para cambiar los datos de conexión: `actualizar.bat --cambiar`.
 - La consulta está en `scripts/consulta.sql`.
+
+Si algún día el firewall admite a GitHub, se puede consultar desde **Actions > Run workflow** marcando la casilla, con los secretos `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` y `CLAVE_TABLERO`.
 
 ## Actualización manual
 
-Solo aplica mientras no existan los secretos. En Power BI Desktop, clic derecho sobre **Consulta1** > **Copiar tabla**; pégala en `https://calidadhusrt.github.io/tablero-moodle/preparar.html`, descarga `datos.json` y súbelo a la carpeta `public`.
+En Power BI Desktop, clic derecho sobre **Consulta1** > **Copiar tabla**; pégala en `https://calidadhusrt.github.io/tablero-moodle/preparar.html`, descarga `datos.json` y súbelo a la carpeta `public`.
 
 ## Arquitectura
 
