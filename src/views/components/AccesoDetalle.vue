@@ -11,7 +11,7 @@ const recordar = ref(true)
   <section class="panel acceso">
     <form @submit.prevent="emit('abrir', clave, recordar)">
       <h2 class="titulo-panel">Resultados por persona</h2>
-      <p>Contienen datos personales. Escribe la clave del programa para ver la tabla y buscar por nombre o cédula.</p>
+      <p>Contienen datos personales. Escribe la clave del programa para ver la tabla y filtrar por nombre, cédula o fecha.</p>
       <label class="campo">
         <span>Clave</span>
         <input v-model="clave" type="password" required autocomplete="off" />

@@ -56,9 +56,10 @@ export function agrupar(filas) {
       throw new Error(`La fila ${n + 2} no tiene nombre, test o una nota entre 0 y 10.`)
     }
     const iso = fechaIso(fecha)
+    if (!iso) throw new Error(`La fila ${n + 2} no tiene una fecha dd/mm/aaaa.`)
     if (iso > corte) corte = iso
     // El Power BI cuenta personas por nombre completo.
-    return [indice(personas, nombre, [nombre, cedula]), indice(tests, test, test), nota]
+    return [indice(personas, nombre, [nombre, cedula]), indice(tests, test, test), nota, iso]
   })
   if (!registros.length) throw new Error('No hay filas de datos.')
   const valores = (mapa) => [...mapa.values()].map((v) => v.valor)

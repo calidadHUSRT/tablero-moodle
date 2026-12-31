@@ -32,6 +32,13 @@ test('busca sin tildes y por cédula', () => {
   assert.equal(abierto.indicadores(con({ nombre: 'nadie' })).promedio, null)
   assert.deepEqual(abierto.opcionesTest(con({ nombre: 'luis' })), ['asma'])
 })
+test('filtra por fecha con ambos extremos incluidos', () => {
+  assert.equal(abierto.inicio, '2025-12-15')
+  assert.equal(abierto.indicadores(con({ desde: '2026-01-02' })).registros, 3)
+  assert.equal(abierto.indicadores(con({ hasta: '2026-01-02' })).registros, 3)
+  assert.equal(abierto.indicadores(con({ desde: '2026-01-02', hasta: '2026-01-31' })).personas, 1)
+  assert.deepEqual(abierto.opcionesTest(con({ hasta: '2025-12-31' })), ['cefalea'])
+})
 test('la tabla agrupa filas idénticas y aprueba desde 8', () => {
   const filas = abierto.tabla(con(), porNombre)
   assert.equal(filas.length, 3)

@@ -10,7 +10,7 @@ import AccesoDetalle from './components/AccesoDetalle.vue'
 import RankingCursos from './components/RankingCursos.vue'
 
 const {
-  corte, errorCarga, filtros, opciones, indicadores, ranking, rankingCompleto, tabla, orden, hayFiltros, acceso,
+  inicio, corte, errorCarga, filtros, opciones, indicadores, ranking, rankingCompleto, tabla, orden, hayFiltros, acceso,
   abrir, cerrar, cambiarFiltro, alternarTest, limpiarFiltros, alternarRanking, ordenar,
 } = useTableroController()
 </script>
@@ -27,6 +27,7 @@ const {
         </div>
         <BarraFiltros
           :filtros="filtros" :opciones="opciones" :hay-filtros="hayFiltros" :detalle-abierto="acceso.abierto"
+          :inicio="inicio" :corte="corte"
           @cambiar="cambiarFiltro" @limpiar="limpiarFiltros"
         />
       </div>

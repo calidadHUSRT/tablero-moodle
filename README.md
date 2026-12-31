@@ -7,7 +7,7 @@ Versión web de `MOODLE.pbix`, hecha con Vue 3 y Vite. Es un sitio estático: no
 | | Sin clave | Con clave |
 |---|---|---|
 | Tarjetas, ranking y filtro por test | Sí | Sí |
-| Tabla por persona, búsqueda por nombre y cédula | No | Sí |
+| Tabla por persona, filtros por nombre, cédula y fecha | No | Sí |
 
 GitHub Pages es público, así que los nombres, cédulas y notas van cifrados (AES-256) dentro de `public/datos.json`. El correo no se incluye. La clave no está en el repositorio.
 
@@ -58,6 +58,7 @@ En Power BI Desktop, clic derecho sobre **Consulta1** > **Copiar tabla**; pégal
 | Post-test | Conteo distinto de test | `TOTAL GUIAS` |
 | Promedio de notas | Promedio simple | `PROMEDIO NOTAS` |
 | Estado | Aprobó con nota de 8 o más | `estado_final` |
+| Fecha | La del último intento terminado; la nota es la mejor de todos los intentos | `fecha_realizacion` |
 | Ranking | 30 tests con más personas. Verde desde 80 % del primero, amarillo desde 50 %, rojo por debajo | `Grafico_HTML` |
 
 ## Desarrollo

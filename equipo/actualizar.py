@@ -81,15 +81,16 @@ def agrupar(filas):
             raise Fallo("Hay una fila sin nombre, test o nota. No se publicó nada.")
         nota = float(f["nota_obtenida"])
         d, m, a = f["fecha_realizacion"].split("/")
-        corte = max(corte, f"{a}-{m}-{d}")
+        fecha = f"{a}-{m}-{d}"
+        corte = max(corte, fecha)
         p, _ = personas.setdefault(nombre, (len(personas), [nombre, cedula]))
-        registros.append([p, tests.setdefault(test, len(tests)), int(nota) if nota.is_integer() else nota])
+        registros.append([p, tests.setdefault(test, len(tests)), int(nota) if nota.is_integer() else nota, fecha])
     return corte, {"personas": [v for _, v in personas.values()], "tests": list(tests), "filas": registros}
 
 
 def resumir(detalle):
     def totales(filas):
-        return {"registros": len(filas), "personas": len({p for p, _, _ in filas}), "sumaNotas": round(sum(n for *_, n in filas), 2)}
+        return {"registros": len(filas), "personas": len({f[0] for f in filas}), "sumaNotas": round(sum(f[2] for f in filas), 2)}
 
     por_test = [[] for _ in detalle["tests"]]
     for fila in detalle["filas"]:
@@ -128,12 +129,16 @@ def git(*orden):
 
 def comparable(detalle):
     """Contenido sin depender del orden en que Moodle devuelve las filas."""
-    return sorted((*detalle["personas"][p], detalle["tests"][t], n) for p, t, n in detalle["filas"])
+    return sorted((*detalle["personas"][p], detalle["tests"][t], *resto) for p, t, *resto in detalle["filas"])
 
 
 def main():
     c, nuevas = credenciales("--cambiar" in sys.argv)
+    version = git("rev-parse", "HEAD")
     git("pull", "--ff-only", "--quiet")
+    if git("diff", "--name-only", version, "HEAD", "--", "equipo/actualizar.py"):
+        # Llegó una versión nueva de este programa: sigue con ella.
+        sys.exit(subprocess.run([sys.executable, *sys.argv]).returncode)
     publicado = json.loads(DATOS.read_text(encoding="utf-8"))
     anterior = descifrar(publicado["detalle"], c["clave"])
     corte, detalle = agrupar(consultar(c))

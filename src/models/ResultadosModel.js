@@ -2,14 +2,14 @@
  * MODELO: cálculos del tablero. No depende de Vue.
  *
  * Sin clave trabaja con `resumen` (totales por test, sin datos de personas).
- * Con clave recibe además `detalle` y puede filtrar por nombre y cédula.
+ * Con clave recibe además `detalle` y puede filtrar por nombre, cédula y fecha.
  *
  * resumen: { registros, personas, sumaNotas, tests: [{ nombre, registros, personas, sumaNotas }] }
- * detalle: { tests: [nombre], personas: [[nombre, cedula]], filas: [[persona, test, nota]] }
+ * detalle: { tests: [nombre], personas: [[nombre, cedula]], filas: [[persona, test, nota, fecha ISO]] }
  */
 import { NOTA_APROBATORIA, TAMANO_RANKING, nivelRanking } from './configuracion.js'
 
-export const filtrosVacios = () => ({ test: '', nombre: '', cedula: '' })
+export const filtrosVacios = () => ({ test: '', nombre: '', cedula: '', desde: '', hasta: '' })
 
 const orden = new Intl.Collator('es', { numeric: true })
 export const comparar = (a, b) => (typeof a === 'number' ? a - b : orden.compare(a, b))
@@ -42,14 +42,15 @@ export class ResultadosModel {
     this.buscables = detalle?.personas.map(([nombre, cedula]) => [normalizar(nombre), cedula])
   }
 
-  /** Filas que cumplen los filtros de persona y, si se pide, el de test. */
-  #filas({ test, nombre, cedula }) {
+  /** Filas que cumplen los filtros. Las fechas ISO se comparan como texto; ambos extremos se incluyen. */
+  #filas({ test, nombre, cedula, desde, hasta }) {
     const { tests, filas } = this.detalle
     const indice = test ? tests.indexOf(test) : -1
     const n = normalizar(nombre)
     const c = cedula.trim()
     const incluida = this.buscables.map(([nom, ced]) => nom.includes(n) && ced.includes(c))
-    return filas.filter(([p, t]) => incluida[p] && (!test || t === indice))
+    return filas.filter(([p, t, , fecha]) => incluida[p] && (!test || t === indice)
+      && (!desde || fecha >= desde) && (!hasta || fecha <= hasta))
   }
 
   #resumenFiltrado(filtros) {
@@ -60,7 +61,7 @@ export class ResultadosModel {
     return { registros, personas, sumaNotas, tests }
   }
 
-  /** Tests disponibles para las personas filtradas. */
+  /** Tests disponibles para las personas y fechas filtradas. */
   opcionesTest(filtros) {
     return this.#resumenFiltrado({ ...filtros, test: '' }).tests.map((t) => t.nombre).sort(comparar)
   }
@@ -87,6 +88,11 @@ export class ResultadosModel {
     }
   }
 
+  /** Primera fecha con resultados. */
+  get inicio() {
+    return this.detalle?.filas.reduce((min, [, , , f]) => (f < min ? f : min), '9999') ?? ''
+  }
+
   /** La tabla del Power BI agrupa las filas idénticas; aquí también. */
   tabla(filtros, { columna, ascendente }) {
     if (!this.detalle) return []
@@ -94,8 +100,8 @@ export class ResultadosModel {
     const unicas = new Map(this.#filas(filtros).map((f) => [f.join('|'), f]))
     const signo = ascendente ? 1 : -1
     return [...unicas]
-      .map(([id, [p, t, nota]]) => ({
-        id, nombre: personas[p][0], test: tests[t], nota,
+      .map(([id, [p, t, nota, fecha]]) => ({
+        id, nombre: personas[p][0], test: tests[t], nota, fecha,
         estado: nota >= NOTA_APROBATORIA ? 'Aprobó' : 'No aprobado (Debe repetir)',
       }))
       .sort((a, b) => signo * comparar(a[columna], b[columna])

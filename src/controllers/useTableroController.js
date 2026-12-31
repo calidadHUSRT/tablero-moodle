@@ -22,6 +22,7 @@ export function useTableroController() {
   const ranking = calcular((m) => m.ranking(filtros, rankingCompleto.value), { total: 0, cursos: [] })
   const tabla = calcular((m) => m.tabla(filtros, orden), [])
   const hayFiltros = computed(() => Object.values(filtros).some(Boolean))
+  const inicio = calcular((m) => m.inicio, '')
   const corte = computed(() => datos.value?.corte ?? '')
 
   async function abrir(clave, recordar) {
@@ -75,7 +76,7 @@ export function useTableroController() {
   iniciar()
 
   return {
-    corte, errorCarga, filtros, opciones, indicadores, ranking, rankingCompleto, tabla, orden, hayFiltros, acceso,
+    inicio, corte, errorCarga, filtros, opciones, indicadores, ranking, rankingCompleto, tabla, orden, hayFiltros, acceso,
     abrir, cerrar, cambiarFiltro, alternarTest, limpiarFiltros, alternarRanking, ordenar,
   }
 }
